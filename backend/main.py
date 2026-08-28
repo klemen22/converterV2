@@ -67,12 +67,26 @@ class youtubeContentRequest(BaseModel):
 async def convertVideo(payload: youtubeConvert):
 
     uniqueHash = generateHash()
-    ydl_opts = {}
+    ydl_common_options = {
+        "outtmpl": os.path.join(downloadDir, f"%(title)s_{uniqueHash}.%(ext)s"),
+        "postprocessor_cleanup": True,
+        "rm_cache_dir": True,
+        "no_cache_dir": True,
+        "cachedir": False,
+        "nopart": True,
+        "noplaylist": True,
+        "socket_timeout": 30,
+        "retries": 10,
+        "fragment_retries": 10,
+        "http_headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        },
+    }
 
     if payload.format == "mp3":
         ydl_opts = {
+            **ydl_common_options,
             "format": "bestaudio/best",
-            "outtmpl": os.path.join(downloadDir, f"%(title)s_{uniqueHash}.%(ext)s"),
             "postprocessors": [
                 {
                     "key": "FFmpegExtractAudio",
@@ -80,28 +94,14 @@ async def convertVideo(payload: youtubeConvert):
                     "preferredquality": "192",
                 }
             ],
-            "postprocessor_cleanup": True,
-            "rm_cache_dir": True,
-            "no_cache_dir": True,
-            "cachedir": False,
-            "nopart": True,
-            "noplaylist": True,
-            "socket_timeout": 15,
         }
 
     elif payload.format == "mp4":
         resolution = payload.resolution or "best"
         ydl_opts = {
-            "format": f"bestvideo[height<={resolution}]+bestaudio/best",
-            "outtmpl": os.path.join(downloadDir, f"%(title)s_{uniqueHash}.%(ext)s"),
+            **ydl_common_options,
+            "format": f"bestvideo[height<={resolution}]+bestaudio/best[height<={resolution}]/best",
             "merge_output_format": "mp4",
-            "postprocessor_cleanup": True,
-            "rm_cache_dir": True,
-            "no_cache_dir": True,
-            "cachedir": False,
-            "nopart": True,
-            "noplaylist": True,
-            "socket_timeout": 15,
         }
 
     try:
@@ -345,9 +345,18 @@ async def convertTiktokContent(payload: tiktokConvertRequest):
 
     ydl_opts = {
         "outtmpl": filePath,
-        "format": "mp4",
+        "format": "bestvideo+bestaudio/best",
+        "merge_output_format": "mp4",
         "noplaylist": True,
-        "socket_timeout": 15,
+        "socket_timeout": 30,
+        "retries": 10,
+        "fragment_retries": 10,
+        "rm_cache_dir": True,
+        "no_cache_dir": True,
+        "http_headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
     }
 
     try:
