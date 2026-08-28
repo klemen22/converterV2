@@ -78,9 +78,13 @@ async def convertVideo(payload: youtubeConvert):
         "socket_timeout": 30,
         "retries": 10,
         "fragment_retries": 10,
-        "http_headers": {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "extractor_args": {
+            "youtube": {
+                # "player_client": ["mweb", "ios", "web"],
+                "player_client": ["tv", "android", "web"],
+            }
         },
+        "http_chunk_size": 10485760,
     }
 
     if payload.format == "mp3":
