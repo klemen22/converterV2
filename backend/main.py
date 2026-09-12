@@ -78,12 +78,6 @@ async def convertVideo(payload: youtubeConvert):
         "socket_timeout": 30,
         "retries": 10,
         "fragment_retries": 10,
-        "extractor_args": {
-            "youtube": {
-                # "player_client": ["mweb", "ios", "web"],
-                "player_client": ["tv", "android", "web"],
-            }
-        },
         "http_chunk_size": 10485760,
     }
 
